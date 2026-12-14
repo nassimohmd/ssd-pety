@@ -14,7 +14,8 @@ struct DashboardView: View {
                         .navigationSplitViewColumnWidth(min: 210, ideal: 236, max: 300)
                 } detail: {
                     RouteView(route: model.route)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // minWidth/minHeight 0: a page may never force the window bigger than it is.
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .background(Theme.background)
                         .toolbar { DashboardToolbar() }
                 }

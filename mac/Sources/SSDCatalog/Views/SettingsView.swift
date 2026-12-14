@@ -13,7 +13,7 @@ struct SettingsView: View {
     }
 }
 
-private struct GeneralSettings: View {
+struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
     @State private var loginItem = LoginItem.isEnabled
 
@@ -39,7 +39,7 @@ private struct GeneralSettings: View {
     }
 }
 
-private struct ServerSettings: View {
+struct ServerSettings: View {
     @Environment(AppModel.self) private var model
     @State private var server = ""
     @State private var teamKey = ""
@@ -92,7 +92,7 @@ private struct ServerSettings: View {
     }
 }
 
-private struct DriveSettings: View {
+struct DriveSettings: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {

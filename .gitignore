@@ -8,3 +8,5 @@ mac/.swiftpm/
 server/pb_data/
 server/.env
 server/ssdcatalog-server
+# Screenshots from `SSDCatalog --snapshot`
+screenshots/

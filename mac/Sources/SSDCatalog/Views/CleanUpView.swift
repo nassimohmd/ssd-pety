@@ -3,7 +3,7 @@ import CatalogCore
 
 struct CleanUpView: View {
     @Environment(AppModel.self) private var model
-    @State private var tool: CleanupTool = .old
+    @State private var tool: CleanupTool = DevSnapshots.startTool
     @State private var oldMonths = 12
     @State private var items: [CleanupItem] = []
     @State private var summary: [CleanupTool: (count: Int, bytes: Int64)] = [:]
@@ -22,7 +22,7 @@ struct CleanUpView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tool.title).font(.system(size: 22, weight: .bold)).tracking(-0.3)
-                    Text(tool.explanation).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(tool.explanation).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(3)
                 }
                 HStack(spacing: 10) {
                     Picker("Drive", selection: $model.cleanupDriveFilter) {
@@ -122,7 +122,8 @@ struct CleanUpView: View {
                 .width(min: 80, ideal: 100)
             TableColumn("Details") { i in Text(i.detail).foregroundStyle(.secondary).lineLimit(1).help(i.detail) }
                 .width(min: 80, ideal: 140)
-            TableColumn("") { i in MarkButtons(item: i) }
+            // Table cells are built lazily by AppKit and can miss the environment: pass the model in.
+            TableColumn("") { i in MarkButtons(item: i).environment(model) }
                 .width(min: 150, ideal: 170)
         }
         .contextMenu(forSelectionType: String.self) { ids in
