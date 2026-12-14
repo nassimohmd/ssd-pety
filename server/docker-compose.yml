@@ -1,0 +1,12 @@
+services:
+  ssdcatalog:
+    build: .
+    container_name: ssdcatalog
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      TEAM_KEY: ${TEAM_KEY:?Set TEAM_KEY in the .env file next to this file}
+    volumes:
+      # Everything (database, backups) lives here. To move to the NAS, copy this folder.
+      - ./pb_data:/pb_data

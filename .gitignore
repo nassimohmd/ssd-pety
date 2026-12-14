@@ -1,0 +1,10 @@
+.DS_Store
+# Swift
+mac/.build/
+mac/build/
+mac/.swiftpm/
+*.xcodeproj/xcuserdata/
+# Server
+server/pb_data/
+server/.env
+server/ssdcatalog-server

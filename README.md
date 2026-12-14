@@ -1,0 +1,80 @@
+# SSD Catalog
+
+A small macOS menu bar app that logs every external drive your team plugs in: its name, all its folders (with sizes and dates), and when and on which Mac it was last plugged in. Everyone's Macs sync through a free server you host yourself, so you can browse and search every drive's folders even when the drive is in a drawer.
+
+- **mac/** – the app (Swift, SwiftUI, macOS 26 or later)
+- **server/** – the sync server (Go and PocketBase, runs in Docker)
+- **docs/API.md** – the server API, for scripts or an AI tool connected later
+
+## How it works
+
+- When a drive is plugged in, the app lists its folders (folders only, every level, with totals of what's inside) in the background, at low priority.
+- While the drive stays plugged in, macOS tells the app when folders change (FSEvents). The app updates at most once a minute (every 5 minutes on battery). Nothing polls.
+- Each plug-in runs a quick catch-up scan. Folders whose modified date hasn't changed are reused from last time. A full rescan runs once a week, on power only.
+- Everything is saved on the Mac first and sent to the server when it can be reached, so working offline is fine.
+- A drive stays "plugged in" while its Mac sleeps. It only counts as unplugged when it's ejected or pulled out.
+- Never tracked: SD and camera cards, Time Machine disks, disk images, network and internal disks, and any drive you mark "Never Track".
+
+## 1. Run the server (Windows PC with Docker Desktop now, UGREEN NAS later)
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2. Copy the `server` folder to the PC.
+3. In that folder, copy `.env.example` to `.env` and set `TEAM_KEY` to a long random phrase. Everyone on the team uses this key once, to connect their Mac.
+4. In a terminal in that folder, run:
+
+   ```
+   docker compose up -d --build
+   ```
+
+5. Check it works: open `http://localhost:8090/api/catalog/health` on the PC.
+
+The data lives in `server/pb_data`. To back it up, copy that folder (or use the PocketBase admin's backups).
+
+**Admin screen:** open `http://<pc>:8090/_/` and create the admin account the first time. Under **devices** you can see every Mac and switch **revoked** on to cut one off.
+
+### Reaching the server from outside the studio
+
+Install [Tailscale](https://tailscale.com) (free for small teams) on the server PC and on each Mac. Then use the PC's Tailscale name or address as the server address, e.g. `studio-pc:8090`. Tailscale encrypts the traffic, and nothing is opened to the internet.
+
+### Moving to the UGREEN NAS later
+
+1. On the NAS, install Docker (UGREEN's Docker app) and Tailscale.
+2. Stop the server on the PC (`docker compose down`) and copy the whole `server` folder, including `pb_data` and `.env`, to the NAS.
+3. Run `docker compose up -d --build` on the NAS (or import `docker-compose.yml` as a project in UGREEN's Docker app).
+4. On each Mac, open Settings › Server and connect to the NAS address with the same team key.
+
+## 2. Build the Mac app
+
+You need Xcode 26 or later, on a Mac with Apple silicon.
+
+```
+cd mac
+./scripts/build-app.sh --install
+```
+
+This builds `mac/build/SSD Catalog.app` and copies it to Applications. Run the tests with `swift test`.
+
+### Giving the app to the team
+
+There's no Apple Developer account, so the app is signed "ad hoc". Zip `SSD Catalog.app` and send it. On each Mac:
+
+1. Drag it into Applications.
+2. Run this once in Terminal, so macOS doesn't block it:
+
+   ```
+   xattr -dr com.apple.quarantine "/Applications/SSD Catalog.app"
+   ```
+
+3. Open it. Enter the server address and team key. The first time a drive is plugged in, macOS asks whether SSD Catalog may access removable volumes: click **Allow**.
+
+## Using it
+
+- **Menu bar:** search, what's plugged in now, and recent drives.
+- **Dashboard:** Overview, All Drives, Find Space, Clean Up, and the six most recent drives. ⌘K searches every folder on every drive. ⌘[ and ⌘] go back and forward.
+- **Search** ignores word order, forgives typos and understands messy names (`ClientX_FinalCut-v3_240312`). Filters: `ssd:14`, `size:>100gb`, `added:2024-03`, `plugged`.
+- **Find Space:** type how much you need (150 GB by default) to see which drives have room, including drives that would have room after a clean-up.
+- **Clean Up:** old folders, duplicates across drives, cache and proxies, finished projects, largest and empty folders. Anyone can mark folders Keep or Delete. Folders marked Delete are moved to the drive's Trash only on a Mac the drive is plugged into, after you confirm.
+
+## Where the data is on each Mac
+
+`~/Library/Application Support/SSD Catalog/` holds the settings (`config.json`), the catalog, each drive's folder list, and the queue of changes waiting to sync.
