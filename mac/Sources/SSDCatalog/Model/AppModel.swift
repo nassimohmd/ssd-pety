@@ -73,6 +73,17 @@ final class AppModel {
     var cleanupDriveFilter: String?
     var cleanupPage: CleanUpPage = .summary
 
+    // Ejecting (menu bar)
+    /// Every external volume on this Mac that can be ejected, tracked or not, by path.
+    var ejectables: [String: EjectVolume] = [:]
+    var ejectStates: [String: EjectState] = [:]
+    /// Names ejected since the menu was last opened, for "safe to unplug".
+    var safeToUnplug: [String] = []
+    var ejectBatchTotal = 0
+    var ejectBatchDone = 0
+    /// Whether the menu bar window is showing. Not observed: no view depends on it.
+    @ObservationIgnored var menuOpen = false
+
     @ObservationIgnored let monitor = VolumeMonitor()
     @ObservationIgnored var watchers: [String: LiveWatcher] = [:]
     @ObservationIgnored var scanFlags: [String: CancelFlag] = [:]

@@ -44,6 +44,11 @@ enum Notifier {
     static func problem(_ key: String, title: String, body: String) {
         if let last = lastSent[key], Date().timeIntervalSince(last) < 3600 { return }
         lastSent[key] = Date()
+        post(key, title: title, body: body)
+    }
+
+    /// Sends a notification now. Used for "safe to unplug" when the menu was closed.
+    static func post(_ key: String, title: String, body: String) {
         let center = UNUserNotificationCenter.current()
         if !asked {
             asked = true

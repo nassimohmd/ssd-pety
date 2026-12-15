@@ -8,6 +8,10 @@ extension AppModel {
         Task {
             let info = await Task.detached(priority: .utility) { VolumeInspector.inspect(url) }.value
             guard let info else { return }
+            // Ejectable from the menu bar whether or not it is catalogued.
+            if EjectVolume.isEjectable(info), FileManager.default.fileExists(atPath: url.path) {
+                ejectables[url.path] = EjectVolume(info)
+            }
             if let reason = info.exclusion {
                 NSLog("SSD Catalog: not tracking \(info.name) (\(reason))")
                 return
@@ -80,6 +84,8 @@ extension AppModel {
     }
 
     func volumeUnmounted(_ url: URL) {
+        ejectables[url.path] = nil
+        ejectStates[url.path] = nil
         guard let id = mountedId(for: url), let m = mounted[id] else { return }
         stopWatching(id)
         scanFlags[id]?.cancel()
@@ -95,6 +101,12 @@ extension AppModel {
     }
 
     func volumeRenamed(_ old: URL, _ new: URL) {
+        if var v = ejectables.removeValue(forKey: old.path) {
+            v.url = new
+            v.name = new.lastPathComponent
+            ejectables[new.path] = v
+        }
+        ejectStates[old.path] = nil
         guard let id = mountedId(for: old), var m = mounted[id] else { return }
         stopWatching(id)
         m.volume.url = new
@@ -158,7 +170,7 @@ extension AppModel {
 
     // MARK: Live updates
 
-    private func startWatching(_ id: String) {
+    func startWatching(_ id: String) {
         guard let m = mounted[id] else { return }
         watchers[id]?.stop()
         watchers[id] = LiveWatcher(url: m.volume.url, latency: 10) { [weak self] in
@@ -166,7 +178,7 @@ extension AppModel {
         }
     }
 
-    private func stopWatching(_ id: String) {
+    func stopWatching(_ id: String) {
         watchers[id]?.stop()
         watchers[id] = nil
         rescanTimers[id]?.cancel()

@@ -47,8 +47,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         MainActor.assumeIsolated {
-            AppModel.shared.start()
             let args = CommandLine.arguments
+            // Developer check, without starting the catalog: SSDCatalog --eject-test /Volumes/Name [force]
+            if let i = args.firstIndex(of: "--eject-test"), i + 1 < args.count {
+                let url = URL(fileURLWithPath: args[i + 1])
+                let force = args.contains("force")
+                Task {
+                    let outcome = await Ejector.eject(url, force: force)
+                    print("outcome: \(outcome)")
+                    if outcome != .ejected { print("holders: \(Ejector.holders(of: url))") }
+                    exit(0)
+                }
+                return
+            }
+            AppModel.shared.start()
             if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
                 DevSnapshots.run(to: URL(fileURLWithPath: args[i + 1]))
             }

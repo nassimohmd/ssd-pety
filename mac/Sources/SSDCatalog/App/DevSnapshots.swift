@@ -68,8 +68,36 @@ enum DevSnapshots {
                 }
 
                 // The smaller windows, each on its own.
-                await shoot(PopoverView().background(Theme.card), size: NSSize(width: 340, height: 520), fit: true,
-                            to: dir.appendingPathComponent("07-menu-bar-\(name).png"))
+                await render(PopoverView(), dark: name == "dark",
+                             to: dir.appendingPathComponent("07-menu-bar-\(name).png"))
+
+                // Eject states, with sample volumes (nothing is ejected).
+                let real = model.ejectables
+                let demo = [EjectVolume(demo: "SSD 21", kind: nil, capacity: 2_000_000_000_000, used: 1_360_000_000_000),
+                            EjectVolume(demo: "Untitled", kind: "SD card", capacity: 128_000_000_000, used: 70_000_000_000),
+                            EjectVolume(demo: "Backup", kind: "Time Machine", capacity: 4_000_000_000_000, used: 1_000_000_000_000)]
+                let apps = EjectBlock(apps: ["DaVinci Resolve", "Terminal"], appPIDs: [], system: nil)
+                let states: [(String, [String: EjectState], [String])] = [
+                    ("1-ready", [:], []),
+                    ("2-ejecting", [demo[0].path: .ejecting, demo[1].path: .waiting, demo[2].path: .waiting], []),
+                    ("3-app-busy", [demo[0].path: .busy(apps)], ["T9"]),
+                    ("4-macos-busy", [demo[0].path: .busy(EjectBlock(system: "Spotlight"))], []),
+                    ("5-force", [demo[0].path: .confirmForce(apps)], []),
+                    ("6-done", [:], ["SSD 21", "Untitled", "Backup"]),
+                ]
+                for (label, st, safe) in states {
+                    model.ejectables = label == "6-done" ? [:] : Dictionary(uniqueKeysWithValues: demo.map { ($0.path, $0) })
+                    try? await Task.sleep(for: .seconds(0.2))
+                    model.ejectStates = st
+                    model.safeToUnplug = safe
+                    model.ejectBatchTotal = label == "2-ejecting" ? 3 : 0
+                    await render(PopoverView(), dark: name == "dark",
+                                 to: dir.appendingPathComponent("07-menu-bar-eject-\(label)-\(name).png"))
+                }
+                model.ejectables = real
+                model.ejectStates = [:]
+                model.safeToUnplug = []
+                model.ejectBatchTotal = 0
                 await shoot(Form { GeneralSettings() }.formStyle(.grouped), size: NSSize(width: 560, height: 440),
                             to: dir.appendingPathComponent("08-settings-general-\(name).png"))
                 await shoot(Form { ServerSettings() }.formStyle(.grouped), size: NSSize(width: 560, height: 440),
@@ -109,6 +137,22 @@ enum DevSnapshots {
         }
         save(w, url)
         w.orderOut(nil)
+    }
+
+    /// Draws the menu bar window straight to a picture. Capturing a hidden window
+    /// sometimes came out blank, so this skips the window entirely.
+    private static func render<V: View>(_ view: V, dark: Bool, to url: URL) async {
+        try? await Task.sleep(for: .seconds(0.3))
+        let content = view
+            .frame(width: 340)
+            .background(Theme.card)
+            .environment(AppModel.shared)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        let r = ImageRenderer(content: content)
+        r.scale = 2
+        guard let cg = r.cgImage else { return }
+        let rep = NSBitmapImageRep(cgImage: cg)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
 
     private static func save(_ w: NSWindow, _ url: URL) {
