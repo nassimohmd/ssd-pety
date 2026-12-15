@@ -3,12 +3,18 @@ import Observation
 import CatalogCore
 
 enum Route: Hashable {
-    case overview, allDrives, findSpace, cleanUp
+    case overview, allDrives, cleanUp
     case drive(id: String, path: String)
 }
 
 enum SidebarItem: Hashable {
-    case overview, allDrives, findSpace, cleanUp, drive(String)
+    case overview, allDrives, cleanUp, drive(String)
+}
+
+/// What Clean Up shows: the "Could be freed" summary or one tool.
+enum CleanUpPage: Hashable {
+    case summary
+    case tool(CleanupTool)
 }
 
 enum SyncStatus: Equatable {
@@ -62,9 +68,10 @@ final class AppModel {
     var position = 0
     var showSearch = false
     var searchText = ""
-    /// "How much space do I need", shared by Overview and Find Space.
+    /// "How much space do I need", for Find space on Overview.
     var spaceNeedGB: Double = 150
     var cleanupDriveFilter: String?
+    var cleanupPage: CleanUpPage = .summary
 
     @ObservationIgnored let monitor = VolumeMonitor()
     @ObservationIgnored var watchers: [String: LiveWatcher] = [:]
@@ -241,6 +248,13 @@ final class AppModel {
     /// Changes the current screen without adding a history step (used for selecting folders).
     func replace(_ r: Route) { history[position] = r }
 
+    /// Opens Clean Up on a page, optionally for one drive.
+    func openCleanUp(_ page: CleanUpPage, drive: String? = nil) {
+        cleanupPage = page
+        if let drive { cleanupDriveFilter = drive }
+        go(.cleanUp)
+    }
+
     func goBack() { if canGoBack { position -= 1 } }
     func goForward() { if canGoForward { position += 1 } }
 
@@ -248,7 +262,6 @@ final class AppModel {
         switch route {
         case .overview: return .overview
         case .allDrives: return .allDrives
-        case .findSpace: return .findSpace
         case .cleanUp: return .cleanUp
         case .drive(let id, _): return .drive(id)
         }
@@ -258,7 +271,6 @@ final class AppModel {
         switch item {
         case .overview: go(.overview)
         case .allDrives: go(.allDrives)
-        case .findSpace: go(.findSpace)
         case .cleanUp: go(.cleanUp)
         case .drive(let id): go(.drive(id: id, path: ""))
         }

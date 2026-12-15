@@ -64,7 +64,6 @@ struct RouteView: View {
         switch route {
         case .overview: OverviewView()
         case .allDrives: AllDrivesView()
-        case .findSpace: FindSpaceView()
         case .cleanUp: CleanUpView()
         case .drive(let id, let path): DriveBrowserView(driveId: id, path: path).id(id)
         }
@@ -81,17 +80,24 @@ struct Sidebar: View {
                 Label("All Drives", systemImage: "externaldrive")
                     .badge(model.drives.count)
                     .tag(SidebarItem.allDrives)
-                Label("Find Space", systemImage: "arrow.down.to.line.compact").tag(SidebarItem.findSpace)
                 Label("Clean Up", systemImage: "trash").tag(SidebarItem.cleanUp)
             }
-            Section("Recently Plugged In") {
+            Section {
                 ForEach(model.recentDrives(limit: 6)) { d in
                     SidebarDriveRow(drive: d).tag(SidebarItem.drive(d.id))
                 }
                 if model.drives.isEmpty {
                     Text("Plug in a drive to start").font(.system(size: 12)).foregroundStyle(.secondary)
                 }
+            } header: {
+                // A plain Text header: sentence case, and not clipped like a collapsible section title.
+                Text("Recently plugged in")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .textCase(nil)
+                    .padding(.top, 8)
             }
+            .collapsible(false)
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom) { SyncFooter() }

@@ -133,7 +133,7 @@ struct PopoverView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(d.name).font(.system(size: 13, weight: .medium))
                     Group {
-                        if let n = model.scanProgress[d.id] { Text("Indexing… \(Fmt.count(n)) folders") }
+                        if let n = model.scanProgress[d.id] { Text("Indexing… \(plural(n, "folder"))") }
                         else if d.isPlugged { Text(d.deviceId == model.me || d.deviceId.isEmpty ? "This Mac · up to date" : model.status(of: d)) }
                         else { Text(model.status(of: d)) }
                     }

@@ -70,10 +70,10 @@ There's no Apple Developer account, so the app is signed "ad hoc". Zip `SSD Cata
 ## Using it
 
 - **Menu bar:** search, what's plugged in now, and recent drives.
-- **Dashboard:** Overview, All Drives, Find Space, Clean Up, and the six most recent drives. ⌘K searches every folder on every drive. ⌘[ and ⌘] go back and forward.
+- **Dashboard:** Overview, All Drives, Clean Up, and the six most recent drives. ⌘K searches every folder on every drive. ⌘[ and ⌘] go back and forward.
 - **Search** ignores word order, forgives typos and understands messy names (`ClientX_FinalCut-v3_240312`). Filters: `ssd:14`, `size:>100gb`, `added:2024-03`, `plugged`.
-- **Find Space:** type how much you need (150 GB by default) to see which drives have room, including drives that would have room after a clean-up.
-- **Clean Up:** old folders, duplicates across drives, cache and proxies, finished projects, largest and empty folders. Anyone can mark folders Keep or Delete. Folders marked Delete are moved to the drive's Trash only on a Mac the drive is plugged into, after you confirm.
+- **Overview:** totals, up to five drives plugged in now and five recently plugged in, and **Find space**: pick how much you need (150 GB by default) to see the three best drives with room, or all of them. Click **Could be freed** for what makes up that total.
+- **Clean Up:** a summary of what could be freed (deletion list, duplicates, cache and proxies, by drive), then old folders, duplicates across drives, cache and proxies, finished projects, largest and empty folders. Anyone can mark folders Keep or Delete. Folders marked Delete are moved to the drive's Trash only on a Mac the drive is plugged into, after you confirm.
 
 ## Where the data is on each Mac
 

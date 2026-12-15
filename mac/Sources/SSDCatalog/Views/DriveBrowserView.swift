@@ -25,16 +25,22 @@ struct DriveBrowserView: View {
         if let d = model.drive(driveId) {
             VStack(spacing: 0) {
                 header(d)
-                Divider()
                 if (model.folders[driveId] ?? []).isEmpty {
                     emptyState(d)
                 } else {
-                    HStack(spacing: 0) {
+                    // Same card look as the other pages; columns stay unstriped, like Finder.
+                    HStack(spacing: 14) {
                         columns
-                        Divider()
+                            .background(Theme.card)
+                            .clipShape(.rect(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.hairline))
                         FolderInspector(drive: d, folder: model.folder(driveId, path))
-                            .frame(width: 300)
+                            .frame(width: 290)
+                            .background(Theme.card)
+                            .clipShape(.rect(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.hairline))
                     }
+                    .padding([.horizontal, .bottom], 22)
                 }
             }
         } else {
@@ -82,14 +88,15 @@ struct DriveBrowserView: View {
             .font(.system(size: 12, weight: .medium))
         }
         .padding(.horizontal, 22)
-        .padding(.vertical, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 14)
     }
 
     private func headerDetail(_ d: DriveRecord) -> String {
         var parts = [model.status(of: d)]
-        if let n = model.scanProgress[driveId] { parts.append("indexing… \(Fmt.count(n)) folders") }
+        if let n = model.scanProgress[driveId] { parts.append("indexing… \(plural(n, "folder"))") }
         else if d.indexedAt > 0 { parts.append("indexed \(Fmt.ago(d.indexedAt).lowercased())") }
-        parts.append("\(Fmt.count(Int(d.folderCount))) folders")
+        parts.append(plural(Int(d.folderCount), "folder"))
         if !d.fsType.isEmpty { parts.append(d.fsType.uppercased()) }
         return parts.joined(separator: " · ")
     }
@@ -210,7 +217,6 @@ private struct FolderInspector: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(Theme.card.opacity(0.5))
     }
 
     @ViewBuilder private func reviewSection(_ f: FolderRecord) -> some View {

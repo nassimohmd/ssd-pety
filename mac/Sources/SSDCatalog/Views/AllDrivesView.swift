@@ -15,7 +15,7 @@ struct AllDrivesView: View {
 
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .bottom) {
-                PageHeader(title: "All Drives", subtitle: "\(model.drives.count) drives · double-click to browse")
+                PageHeader(title: "All Drives", subtitle: "\(plural(model.drives.count, "drive")) · double-click to browse")
                 TextField("Filter", text: $filter)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 200)

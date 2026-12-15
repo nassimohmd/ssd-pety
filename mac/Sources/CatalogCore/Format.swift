@@ -3,7 +3,7 @@ import Foundation
 public enum Fmt {
     /// Decimal units, matching Finder: 1 GB = 1,000,000,000 bytes.
     public static func bytes(_ b: Int64) -> String {
-        if b <= 0 { return "Zero KB" }
+        if b <= 0 { return "0 KB" }
         let v = Double(b)
         if v >= 1e12 { return String(format: "%.2f TB", v / 1e12) }
         if v >= 1e10 { return String(format: "%.0f GB", v / 1e9) }

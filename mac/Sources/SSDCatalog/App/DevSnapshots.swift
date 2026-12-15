@@ -9,9 +9,6 @@ import CatalogCore
 /// light, then quits. Nothing is written to the app's own data.
 @MainActor
 enum DevSnapshots {
-    /// The Clean Up tool a newly shown Clean Up page starts on.
-    static var startTool: CleanupTool = .old
-
     private static var window: NSWindow?
 
     static func run(to dir: URL) {
@@ -29,7 +26,7 @@ enum DevSnapshots {
 
         Task {
             try? await Task.sleep(for: .seconds(4))
-            var routes: [(String, Route)] = [("01-overview", .overview), ("02-all-drives", .allDrives), ("03-find-space", .findSpace)]
+            var routes: [(String, Route)] = [("01-overview", .overview), ("02-all-drives", .allDrives)]
             if let d = model.drives.first {
                 let top = model.children(of: d.id, path: "").first(where: { $0.folders > 0 }) ?? model.children(of: d.id, path: "").first
                 let sub = top.flatMap { model.children(of: d.id, path: $0.path).first }
@@ -46,16 +43,16 @@ enum DevSnapshots {
                     save(w, dir.appendingPathComponent("\(page)-\(name).png"))
                 }
 
-                // Each Clean Up tool. The page is rebuilt each time so it starts on that tool.
-                for (i, tool) in CleanupTool.allCases.enumerated() {
-                    startTool = tool
-                    model.go(.overview)
-                    try? await Task.sleep(for: .seconds(0.3))
-                    model.go(.cleanUp)
+                // The Clean Up summary, then each tool.
+                let pages: [(String, CleanUpPage)] = [("0-summary", .summary)] +
+                    CleanupTool.allCases.enumerated().map { ("\($0.offset + 1)-\($0.element.rawValue)", .tool($0.element)) }
+                for (label, page) in pages {
+                    model.openCleanUp(page)
                     try? await Task.sleep(for: .seconds(1.5))
-                    save(w, dir.appendingPathComponent("04-cleanup-\(i + 1)-\(tool.rawValue)-\(name).png"))
+                    save(w, dir.appendingPathComponent("04-cleanup-\(label)-\(name).png"))
                 }
-                startTool = .old
+                model.cleanupPage = .summary
+
 
                 if let word = model.folders.values.first?.first.map({ Tokenizer.words($0.name).first ?? $0.name }) {
                     model.go(.overview)

@@ -103,6 +103,27 @@ final class CleanupTests: XCTestCase {
         let del = MarkRecord(driveId: "a", path: "Old", action: .delete, size: 5 * gb)
         XCTAssertEqual(CleanupEngine(drives: drives, folders: folders, marks: [del.key: del]).items(.deletionList).count, 1)
     }
+
+    func testBreakdownCountsEachFolderOnce() {
+        let now = unixNow()
+        let old = now - 3 * 365 * 86400
+        let gb: Int64 = 1_000_000_000
+        let drives = [DriveRecord(id: "a", name: "SSD 1")]
+        let folders: [String: [FolderRecord]] = [
+            "a": [FolderRecord(path: "Wedding", size: 50 * gb, folders: 1, other: 10, latest: old),
+                  FolderRecord(path: "Wedding/CacheClip", size: 20 * gb, other: 10, latest: old),
+                  FolderRecord(path: "Promo", size: 30 * gb, folders: 1, other: 4, latest: old),
+                  FolderRecord(path: "Promo/Proxy", size: 4 * gb, other: 4, latest: old)],
+        ]
+        // Wedding is on the deletion list, so its cache must not be counted again.
+        let del = MarkRecord(driveId: "a", path: "Wedding", action: .delete, size: 50 * gb)
+        let b = CleanupEngine(drives: drives, folders: folders, marks: [del.key: del], now: now).breakdown()
+        XCTAssertEqual(b.byTool[.deletionList], 50 * gb)
+        XCTAssertEqual(b.byTool[.cache], 4 * gb)
+        XCTAssertNil(b.byTool[.old])
+        XCTAssertEqual(b.total, 54 * gb)
+        XCTAssertEqual(b.byDrive["a"], 54 * gb)
+    }
 }
 
 final class SpaceTests: XCTestCase {
@@ -138,6 +159,7 @@ final class OutboxTests: XCTestCase {
     func testFormatting() {
         XCTAssertEqual(Fmt.bytes(1_500_000_000_000), "1.50 TB")
         XCTAssertEqual(Fmt.bytes(150_000_000_000), "150 GB")
+        XCTAssertEqual(Fmt.bytes(0), "0 KB")
         XCTAssertEqual(SyncClient.normalize("studio-pc:8090/")?.absoluteString, "http://studio-pc:8090")
     }
 }

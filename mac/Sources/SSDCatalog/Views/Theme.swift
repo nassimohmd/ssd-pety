@@ -1,19 +1,25 @@
 import SwiftUI
 import CatalogCore
 
-/// True dark (near black, not grey) and a clean light mode.
+/// A soft true dark (#121214, cards a step lighter) and a clean light mode.
 enum Theme {
+    private static func rgb(_ r: Int, _ g: Int, _ b: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: 1)
+    }
+
     private static func dynamic(dark: NSColor, light: NSColor) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
         })
     }
 
-    static let background = dynamic(dark: NSColor(white: 0.02, alpha: 1), light: NSColor(white: 0.975, alpha: 1))
-    static let card = dynamic(dark: NSColor(white: 0.075, alpha: 1), light: NSColor(white: 1, alpha: 1))
-    static let cardRaised = dynamic(dark: NSColor(white: 0.11, alpha: 1), light: NSColor(white: 0.955, alpha: 1))
-    static let hairline = dynamic(dark: NSColor(white: 1, alpha: 0.08), light: NSColor(white: 0, alpha: 0.08))
+    static let background = dynamic(dark: rgb(0x12, 0x12, 0x14), light: NSColor(white: 0.975, alpha: 1))
+    static let card = dynamic(dark: rgb(0x1b, 0x1b, 0x1e), light: NSColor(white: 1, alpha: 1))
+    static let cardRaised = dynamic(dark: rgb(0x26, 0x26, 0x2a), light: NSColor(white: 0.955, alpha: 1))
+    static let hairline = dynamic(dark: NSColor(white: 1, alpha: 0.07), light: NSColor(white: 0, alpha: 0.08))
     static let track = dynamic(dark: NSColor(white: 1, alpha: 0.10), light: NSColor(white: 0, alpha: 0.08))
+    /// The selected segment of a segmented control.
+    static let segmentOn = dynamic(dark: NSColor(white: 1, alpha: 0.18), light: NSColor(white: 1, alpha: 1))
     static let fill = dynamic(dark: NSColor(white: 0.92, alpha: 1), light: NSColor(white: 0.14, alpha: 1))
 
     static let plugged = Color(red: 0.20, green: 0.84, blue: 0.45)
@@ -21,6 +27,15 @@ enum Theme {
     static let older = Color.secondary.opacity(0.55)
     static let danger = Color(red: 1.0, green: 0.36, blue: 0.33)
     static let keep = Color(red: 0.25, green: 0.70, blue: 1.0)
+
+    /// Colours for the parts of "Could be freed".
+    static func color(for tool: CleanupTool) -> Color {
+        switch tool {
+        case .deletionList: return Color(red: 1.0, green: 0.48, blue: 0.42)
+        case .duplicates: return Color(red: 1.0, green: 0.70, blue: 0.25)
+        default: return Color(red: 0.39, green: 0.66, blue: 1.0)
+        }
+    }
 
     /// Green: plugged in. Amber: seen this week. Grey: older.
     static func recency(_ d: DriveRecord) -> Color {
@@ -36,8 +51,8 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: .rect(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.hairline))
+            .background(Theme.card, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.hairline))
     }
 }
 
@@ -100,3 +115,6 @@ func highlighted(_ name: String, _ range: Range<Int>?) -> AttributedString {
     s[lower..<upper].foregroundColor = .primary
     return s
 }
+
+/// "1 drive", "3 drives".
+func plural(_ n: Int, _ word: String) -> String { "\(Fmt.count(n)) \(word)\(n == 1 ? "" : "s")" }

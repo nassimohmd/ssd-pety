@@ -269,19 +269,48 @@ public struct CleanupEngine: Sendable {
 
     /// Rough "could be freed" total: cache, extra duplicate copies, and
     /// folders untouched for a year, without double counting.
-    public func totalFreeable() -> Int64 {
-        var seen = Set<String>()
-        var total: Int64 = 0
-        for it in items(.cache) + items(.duplicates) + items(.old, oldMonths: 12) where !seen.contains(it.id) {
-            seen.insert(it.id)
-            total += it.reclaim
+    /// What could be freed, without counting a folder twice: the deletion list
+    /// first, then duplicates, then caches. Old folders and finished projects are
+    /// only suggestions and are not counted.
+    public func breakdown() -> FreeableBreakdown {
+        var seen: [String: Set<String>] = [:]
+        var out = FreeableBreakdown()
+        func covered(_ it: CleanupItem) -> Bool {
+            // Skip a folder that is, or sits inside, one already counted on its drive.
+            guard let set = seen[it.driveId] else { return false }
+            var p = it.path
+            while true {
+                if set.contains(p) { return true }
+                let parent = FolderRecord(path: p).parentPath
+                if parent == p || p.isEmpty { return false }
+                p = parent
+            }
         }
-        return total
+        for tool in FreeableBreakdown.counted {
+            for it in items(tool) where !covered(it) {
+                seen[it.driveId, default: []].insert(it.path)
+                out.byTool[tool, default: 0] += it.reclaim
+                out.byDrive[it.driveId, default: 0] += it.reclaim
+            }
+        }
+        return out
     }
+
+    public func totalFreeable() -> Int64 { breakdown().total }
 
     static func monthYear(_ t: Int64) -> String {
         let f = DateFormatter()
         f.dateFormat = "MMM yyyy"
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(t)))
     }
+}
+
+/// "Could be freed", split by tool and by drive.
+public struct FreeableBreakdown: Sendable, Equatable {
+    /// The tools that count towards the total, in the order they are counted.
+    public static let counted: [CleanupTool] = [.deletionList, .duplicates, .cache]
+    public var byTool: [CleanupTool: Int64] = [:]
+    public var byDrive: [String: Int64] = [:]
+    public var total: Int64 { byTool.values.reduce(0, +) }
+    public init() {}
 }
