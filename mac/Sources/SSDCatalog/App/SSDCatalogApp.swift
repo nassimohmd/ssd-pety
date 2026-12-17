@@ -15,7 +15,7 @@ struct SSDCatalogApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("SSD Catalog", id: "dashboard") {
+        Window("Petti", id: "dashboard") {
             DashboardView()
                 .environment(model)
                 .frame(minWidth: 1000, minHeight: 640)

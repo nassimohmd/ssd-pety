@@ -89,13 +89,13 @@ extension AppModel {
             } catch SyncError.unauthorized {
                 inFlight = nil
                 syncStatus = .unauthorized
-                Notifier.problem("auth", title: "SSD Catalog can’t sync",
+                Notifier.problem("auth", title: "Petti can’t sync",
                                  body: "The server no longer accepts this Mac. Reconnect it in Settings › Server.")
                 return
             } catch SyncError.http(let code, let msg) where (400..<500).contains(code) && code != 408 && code != 429 {
                 // The server refused this request for good; drop it so the queue keeps moving.
                 inFlight = nil
-                NSLog("SSD Catalog: server refused \(op): \(code) \(msg)")
+                NSLog("Petti: server refused \(op): \(code) \(msg)")
                 if outbox.first == op { outbox.removeFirst() }
                 store.saveOutbox(outbox)
                 pendingUploads = outbox.count
@@ -212,7 +212,7 @@ extension AppModel {
                 state.folderRevisions[d.id] = d.revision
                 changed = true
             } catch {
-                NSLog("SSD Catalog: couldn’t download folders for \(d.name): \(error.localizedDescription)")
+                NSLog("Petti: couldn’t download folders for \(d.name): \(error.localizedDescription)")
             }
         }
         if changed { saveState(); foldersChanged() }

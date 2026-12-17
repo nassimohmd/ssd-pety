@@ -9,9 +9,9 @@
 	<key>CFBundleIdentifier</key>
 	<string>app.ssdcatalog.mac</string>
 	<key>CFBundleName</key>
-	<string>SSD Catalog</string>
+	<string>Petti</string>
 	<key>CFBundleDisplayName</key>
-	<string>SSD Catalog</string>
+	<string>Petti</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -31,7 +31,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>SSD Catalog lists the folders on drives you plug in so your team can find them later.</string>
+	<string>Petti lists the folders on drives you plug in so your team can find them later.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

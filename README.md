@@ -1,4 +1,4 @@
-# SSD Catalog
+# Petti
 
 A small macOS menu bar app that logs every external drive your team plugs in: its name, all its folders (with sizes and dates), and when and on which Mac it was last plugged in. Everyone's Macs sync through a free server you host yourself, so you can browse and search every drive's folders even when the drive is in a drawer.
 
@@ -52,20 +52,20 @@ cd mac
 ./scripts/build-app.sh --install
 ```
 
-This builds `mac/build/SSD Catalog.app` and copies it to Applications. Run the tests with `swift test`.
+This builds `mac/build/Petti.app` and copies it to Applications. Run the tests with `swift test`.
 
 ### Giving the app to the team
 
-There's no Apple Developer account, so the app is signed "ad hoc". Zip `SSD Catalog.app` and send it. On each Mac:
+There's no Apple Developer account, so the app is signed "ad hoc". Zip `Petti.app` and send it. On each Mac:
 
 1. Drag it into Applications.
 2. Run this once in Terminal, so macOS doesn't block it:
 
    ```
-   xattr -dr com.apple.quarantine "/Applications/SSD Catalog.app"
+   xattr -dr com.apple.quarantine "/Applications/Petti.app"
    ```
 
-3. Open it. Enter the server address and team key. The first time a drive is plugged in, macOS asks whether SSD Catalog may access removable volumes: click **Allow**.
+3. Open it. Enter the server address and team key. The first time a drive is plugged in, macOS asks whether Petti may access removable volumes: click **Allow**.
 
 ## Using it
 
@@ -77,4 +77,4 @@ There's no Apple Developer account, so the app is signed "ad hoc". Zip `SSD Cata
 
 ## Where the data is on each Mac
 
-`~/Library/Application Support/SSD Catalog/` holds the settings (`config.json`), the catalog, each drive's folder list, and the queue of changes waiting to sync.
+`~/Library/Application Support/SSD Catalog/` (the app's old name, kept so no data had to move) holds the settings (`config.json`), the catalog, each drive's folder list, and the queue of changes waiting to sync.

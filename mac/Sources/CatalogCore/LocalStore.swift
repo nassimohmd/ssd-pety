@@ -65,7 +65,7 @@ public enum OutboxOp: Codable, Hashable, Sendable {
     case heartbeat(state: String)
 }
 
-/// Files under ~/Library/Application Support/SSD Catalog.
+/// Files under ~/Library/Application Support/SSD Catalog (the app's old name, kept so renaming it to Petti moved no data).
 public final class LocalStore: @unchecked Sendable {
     public let dir: URL
     private let lock = NSLock()

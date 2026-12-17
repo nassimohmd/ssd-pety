@@ -158,7 +158,7 @@ struct OnboardingView: View {
                         SecureField("The key from the server’s .env file", text: $teamKey).textFieldStyle(.roundedBorder)
                     }
                     field("Name for this Mac", "", text: $macName)
-                    Toggle("Open SSD Catalog at login", isOn: $loginItem).padding(.top, 4)
+                    Toggle("Open Petti at login", isOn: $loginItem).padding(.top, 4)
                 }
                 if let error { Text(error).foregroundStyle(Theme.danger).font(.system(size: 12)) }
                 HStack {

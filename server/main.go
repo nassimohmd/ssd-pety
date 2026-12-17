@@ -1,4 +1,4 @@
-// Command server runs the SSD Catalog sync server: PocketBase (admin UI,
+// Command server runs the Petti sync server: PocketBase (admin UI,
 // backups) plus the catalog API the Mac app talks to.
 package main
 

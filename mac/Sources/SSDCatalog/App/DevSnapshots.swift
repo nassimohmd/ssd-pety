@@ -19,7 +19,7 @@ enum DevSnapshots {
         let hosting = NSHostingView(rootView: DashboardView().environment(model))
         hosting.sceneBridgingOptions = [.toolbars, .title]
         hosting.sizingOptions = [] // keep the window at a fixed size
-        let w = makeWindow(size: NSSize(width: 1320, height: 840), title: "SSD Catalog")
+        let w = makeWindow(size: NSSize(width: 1320, height: 840), title: "Petti")
         w.contentView = hosting
         w.makeKeyAndOrderFront(nil)
         window = w

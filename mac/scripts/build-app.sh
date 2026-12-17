@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "SSD Catalog.app" into mac/build/.
+# Builds "Petti.app" into mac/build/.
 #   ./scripts/build-app.sh            build
 #   ./scripts/build-app.sh --install  build and copy to /Applications
 set -euo pipefail
@@ -9,7 +9,7 @@ ARCH="${ARCH:-arm64}"
 swift build -c release --arch "$ARCH"
 BIN="$(swift build -c release --arch "$ARCH" --show-bin-path)"
 
-APP="build/SSD Catalog.app"
+APP="build/Petti.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/SSDCatalog" "$APP/Contents/MacOS/SSDCatalog"
@@ -30,7 +30,7 @@ echo "Built $APP"
 
 if [ "${1:-}" = "--install" ]; then
   pkill -x SSDCatalog 2>/dev/null || true
-  rm -rf "/Applications/SSD Catalog.app"
+  rm -rf "/Applications/SSD Catalog.app" "/Applications/Petti.app" # the old name too
   cp -R "$APP" /Applications/
-  echo "Installed to /Applications/SSD Catalog.app"
+  echo "Installed to /Applications/Petti.app"
 fi
