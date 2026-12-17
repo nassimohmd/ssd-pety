@@ -79,3 +79,15 @@ A separate read-only server on port 8091 (`PHONE_ADDR`), only started when `PHON
 `GET /api/search?q=` – `{ query, total, hits: [{ drive, path, size, changed }], serverTime }`. Same matching as the Mac app (every word must match; small typos allowed), best 60 hits.
 
 `GET /api/folders?drive=<id>&path=<path>` – `{ drive, path, folders: [{ name, path, size, inside, changed }], serverTime }`, the folders directly inside `path` (empty for the top). `inside` is the number of folders directly below.
+
+## Agent connector (MCP)
+
+A read-only [MCP](https://modelcontextprotocol.io) server on the phone page's port, at `/mcp`, only started when `AGENT_KEY` is set (24 characters or more). It speaks Streamable HTTP, statelessly: every request is a `POST` of a JSON-RPC message, answered with JSON. The key goes in `Authorization: Bearer <key>` or in the path, `/mcp/<key>`. A missing or wrong key: 401.
+
+Tools (all read-only):
+
+- `search_folders` – `{ query, limit? }` (default 30, at most 100). The same search as the Mac app. Returns `{ query, total_matches, shown, results: [{ drive, drive_id, path, size, size_bytes, changed, drive_where }] }`.
+- `list_drives` – `{ plugged_in_only?, min_free_gb?, not_seen_for_days?, name_contains? }`. Plugged-in drives first, then newest seen. Returns `{ checked_at, count, drives: [{ name, id, plugged_in, where, mac, mac_asleep, plugged_in_at, last_seen, last_indexed, capacity, free, free_bytes, capacity_bytes, percent_used, folders, format }] }`.
+- `browse_folder` – `{ drive, path? }`. `drive` is a name (case and spaces ignored, a unique part is enough) or an id. Returns the drive's details and the folders directly inside `path`, largest first (at most 200).
+
+Sizes are decimal, as macOS shows them; times are UTC (RFC 3339).

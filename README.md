@@ -4,7 +4,7 @@ A small macOS menu bar app that logs every external drive your team plugs in: it
 
 - **mac/** – the app (Swift, SwiftUI, macOS 26 or later)
 - **server/** – the sync server (Go and PocketBase, runs in Docker)
-- **docs/API.md** – the server API, for scripts or an AI tool connected later
+- **docs/API.md** – the server API, the phone page and the agent connector (MCP)
 
 ## How it works
 
@@ -40,30 +40,50 @@ Install [Tailscale](https://tailscale.com) (free for small teams) on the server 
 
 The server has a small read-only page for phones: what's plugged in where, every drive's space, and the same search as the Mac app. It shows folders only, never file names, and nothing can be changed from it.
 
-1. In the server's `.env`, set `PHONE_PIN` to 6 or more digits, then run `docker compose up -d --build`. The page is now on port 8091 (try `http://localhost:8091` on the PC).
-2. In the [Tailscale admin](https://login.tailscale.com/admin/dns), turn on **HTTPS certificates**, and allow **Funnel** for the PC (Access controls; the first `tailscale funnel` run offers a link that does it for you).
-3. On the PC, in a terminal, run:
+1. In the server's `.env`, set `PHONE_PIN` to 6 or more digits, then run `docker compose up -d --build`. The page is now on port 8091 (try `http://localhost:8091` on the server).
+2. Publish it, as below.
+
+Each phone opens the link and enters the PIN once; it's remembered for 6 months. Changing the PIN signs every phone out. After 10 wrong PINs in 15 minutes the page refuses all PINs for a while. On the phone, **Add to Home Screen** makes it open like an app (on iPhone, enter the PIN once more there: a home-screen app keeps its own sign-in).
+
+### Connecting AI agents (Claude, ChatGPT, OpenBot, …)
+
+The server is also an [MCP](https://modelcontextprotocol.io) server, the standard way AI agents plug in tools, so any agent that supports MCP can answer questions like "where's the Abu Dhabi footage?", "what's plugged in right now?" or "which drives have 500 GB free?". It is read-only and sees what the phone page sees. Nothing in SSD Pety itself uses AI.
+
+1. Make a key (on a Mac: `openssl rand -hex 24`) and set it as `AGENT_KEY` in `.env`, then run `docker compose up -d --build`. One key for every agent; change it to cut them all off.
+2. Publish it, as below.
+3. In the agent, add a remote MCP server (often called a custom connector or plugin):
+   - **URL:** `https://pety.<your-tailnet>.ts.net/mcp/<AGENT_KEY>`
+   - Or, if the agent lets you set headers, the URL `https://pety.<your-tailnet>.ts.net/mcp` with the header `Authorization: Bearer <AGENT_KEY>`.
+   - No OAuth or sign-in: leave those settings empty.
+
+The tools are `search_folders`, `list_drives` (filters: plugged in, free space, not seen for N days) and `browse_folder`. See docs/API.md.
+
+### Publishing the phone page and the agent connector
+
+Only port 8091 goes on the internet, through [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) (free), on a small Tailscale device of its own called `pety`. Its address is `https://pety.<your-tailnet>.ts.net`. Sync (8090) and the admin screen stay private.
+
+1. In the [Tailscale admin](https://login.tailscale.com/admin/dns), turn on **MagicDNS** and **HTTPS certificates**, and make sure Funnel is allowed for your devices (Access controls, `nodeAttrs` with `funnel`).
+2. Start the server together with `docker-compose.tailscale.yml`:
 
    ```
-   tailscale funnel --bg 8091
+   docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d --build
    ```
 
-   It prints the public address, e.g. `https://homeserver.tail8ea2d2.ts.net/`. Only the phone page is published: sync (8090) and the admin screen stay private to the tailnet. `tailscale funnel status` shows it; `tailscale funnel --https=443 off` turns it off.
+3. The first time, run `docker logs pety-ts`, open the `login.tailscale.com` link it shows and sign in (or put an auth key in `TS_AUTHKEY` in `.env` beforehand). Then, in the admin's Machines list, open `pety` › **Disable key expiry**.
 
-Each phone opens that link and enters the PIN once; it's remembered for 6 months. Changing the PIN signs every phone out. After 10 wrong PINs in 15 minutes the page refuses all PINs for a while.
+The Funnel setting comes from `tailscale/serve.json` and the sign-in is kept in the `pety-ts-state` volume, so it all survives restarts. Use the same command whenever you update the server. To stop publishing, run the plain `docker compose up -d` and `docker compose -f docker-compose.yml -f docker-compose.tailscale.yml stop tailscale`.
 
-**A shorter link (all free):**
-
-- Rename the PC to `pety` in the Tailscale admin (Machines › ⋯ › Edit machine name), and on the DNS page pick a **tailnet name** you can remember (a "fun name" like `cat-crocodile.ts.net`). The link becomes `https://pety.cat-crocodile.ts.net`.
-- Or make a short link to it at [is.gd](https://is.gd), e.g. `is.gd/ourpety`.
-- On the phone, open the page and choose **Add to Home Screen**. It then opens like an app. (On iPhone a home-screen app keeps its own sign-in, so enter the PIN once more there.)
+For a shorter link: pick a memorable **tailnet name** on the admin's DNS page (a "fun name" like `cat-crocodile.ts.net`), or make a short link at [is.gd](https://is.gd).
 
 ### Moving to the UGREEN NAS later
 
-1. On the NAS, install Docker (UGREEN's Docker app) and Tailscale.
-2. Stop the server on the PC (`docker compose down`) and copy the whole `server` folder, including `pb_data` and `.env`, to the NAS.
-3. Run `docker compose up -d --build` on the NAS (or import `docker-compose.yml` as a project in UGREEN's Docker app).
-4. On each Mac, open Settings › Server and connect to the NAS address with the same team key.
+Everything that matters is in two places: the `.env` file and the data folder (`pb_data`), which also holds the phone page's key, so phones stay signed in. Agents and phones keep the same link if the new server's Tailscale device is called `pety` again.
+
+1. On the NAS, install Docker (UGREEN's Docker app). Tailscale on the NAS itself is only needed for the Macs' sync (step 5).
+2. Stop the old server (`docker compose down`, plus `docker stop pety-ts` if it runs separately). Copy the `server` folder and `.env` to the NAS, and the data into `server/pb_data`. If the data is in a Docker volume rather than a folder: `docker cp ssdcatalog:/pb_data ./pb_data` before stopping.
+3. In the Tailscale admin, remove the old `pety` machine, so the new one can take its name.
+4. On the NAS, in the `server` folder, run the command from "Publishing" above (or import both compose files as one project in UGREEN's Docker app), and sign `pety` in again. The phone link and the agents' URL work as before.
+5. On each Mac, open Settings › Server and connect to the NAS's address with the same team key.
 
 ## 2. Build the Mac app
 

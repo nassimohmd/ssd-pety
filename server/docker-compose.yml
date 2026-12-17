@@ -5,12 +5,14 @@ services:
     restart: unless-stopped
     ports:
       - "8090:8090"
-      # The phone page. Only this port is published to the internet (with Tailscale Funnel).
+      # The phone page and the agent connector (/mcp). Only this port is published
+      # to the internet (with Tailscale Funnel).
       - "8091:8091"
     environment:
       TEAM_KEY: ${TEAM_KEY:?Set TEAM_KEY in the .env file next to this file}
       PHONE_PIN: ${PHONE_PIN:-}
       PHONE_OPEN: ${PHONE_OPEN:-}
+      AGENT_KEY: ${AGENT_KEY:-}
     volumes:
       # Everything (database, backups) lives here. To move to the NAS, copy this folder.
       - ./pb_data:/pb_data

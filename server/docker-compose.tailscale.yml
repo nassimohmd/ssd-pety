@@ -1,0 +1,31 @@
+# Optional: publishes the phone page and the agent connector on the internet
+# as https://pety.<your-tailnet>.ts.net, through a small Tailscale device of
+# their own (Tailscale Funnel). Sync (8090) and the admin screen stay private.
+#
+# Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.tailscale.yml up -d --build
+#
+# The first time, sign the device in with the link from `docker logs pety-ts`
+# (or set TS_AUTHKEY in .env), then turn off key expiry for it in the
+# Tailscale admin. Its sign-in is kept in the pety-ts-state volume.
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: pety-ts
+    hostname: pety
+    restart: unless-stopped
+    mem_limit: 128m
+    environment:
+      TS_HOSTNAME: pety
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+    volumes:
+      - pety-ts-state:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    depends_on:
+      - ssdcatalog
+
+volumes:
+  pety-ts-state:

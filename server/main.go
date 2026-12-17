@@ -25,6 +25,7 @@ func main() {
 		PhonePIN:  strings.TrimSpace(os.Getenv("PHONE_PIN")),
 		PhoneOpen: os.Getenv("PHONE_OPEN") == "true",
 		PhoneAddr: os.Getenv("PHONE_ADDR"),
+		AgentKey:  strings.TrimSpace(os.Getenv("AGENT_KEY")),
 	})
 
 	if err := app.Start(); err != nil {

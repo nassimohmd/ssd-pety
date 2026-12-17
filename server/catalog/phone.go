@@ -241,16 +241,31 @@ func phoneSecret(dataDir string) ([]byte, error) {
 	return b, os.WriteFile(path, b, 0o600)
 }
 
-// PhoneHandler serves the phone page and its read-only API.
+// PhoneHandler serves the phone page and its read-only API, and the agent
+// connector at /mcp when AGENT_KEY is set. Each is left out when it is off.
 func PhoneHandler(app core.App, cfg Config, secret []byte) http.Handler {
 	cat := &phoneCatalog{app: app}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = w.Write([]byte("User-agent: *\nDisallow: /\n"))
+	})
+	if agentOn(cfg) {
+		h := agentAuth(cfg.AgentKey, agentHandler(cat, "1"))
+		for _, m := range []string{"GET", "POST", "DELETE"} {
+			mux.Handle(m+" /mcp", h)
+			mux.Handle(m+" /mcp/{key}", h)
+		}
+	}
+	if !pageOn(cfg) {
+		return securityHeaders(mux)
+	}
 	var gate *pinGate
 	if cfg.PhonePIN != "" {
 		gate = newPinGate(cfg.PhonePIN, secret)
 	}
 	static, _ := fs.Sub(phoneFiles, "phone")
 	files := http.FileServer(http.FS(static))
-	mux := http.NewServeMux()
 
 	unlocked := func(r *http.Request) bool {
 		if gate == nil {
@@ -274,10 +289,6 @@ func PhoneHandler(app core.App, cfg Config, secret []byte) http.Handler {
 		}
 	}
 
-	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/plain")
-		_, _ = w.Write([]byte("User-agent: *\nDisallow: /\n"))
-	})
 	mux.Handle("GET /", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" && !strings.Contains(r.URL.Path, ".") {
 			http.NotFound(w, r)
@@ -411,10 +422,18 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// startPhone runs the phone page on its own port until the app stops.
+func pageOn(cfg Config) bool  { return cfg.PhonePIN != "" || cfg.PhoneOpen }
+func agentOn(cfg Config) bool { return len(cfg.AgentKey) >= agentKeyMinLen }
+
+// startPhone runs the phone page and the agent connector on their own port
+// until the app stops.
 func startPhone(app core.App, cfg Config) {
-	if cfg.PhonePIN == "" && !cfg.PhoneOpen {
+	if cfg.AgentKey != "" && !agentOn(cfg) {
+		log.Printf("agent connector: off, AGENT_KEY must be at least %d characters", agentKeyMinLen)
+	}
+	if !pageOn(cfg) && !agentOn(cfg) {
 		log.Println("phone page: off (set PHONE_PIN to turn it on)")
+		log.Println("agent connector: off (set AGENT_KEY to turn it on)")
 		return
 	}
 	secret, err := phoneSecret(app.DataDir())
@@ -428,11 +447,19 @@ func startPhone(app core.App, cfg Config) {
 	}
 	srv := &http.Server{Addr: addr, Handler: PhoneHandler(app, cfg, secret), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
-		mode := "with the team PIN"
-		if cfg.PhonePIN == "" {
-			mode = "open to anyone with the link"
+		switch {
+		case cfg.PhonePIN != "":
+			log.Printf("phone page: http://%s (with the team PIN)", addr)
+		case cfg.PhoneOpen:
+			log.Printf("phone page: http://%s (open to anyone with the link)", addr)
+		default:
+			log.Println("phone page: off (set PHONE_PIN to turn it on)")
 		}
-		log.Printf("phone page: http://%s (%s)", addr, mode)
+		if agentOn(cfg) {
+			log.Printf("agent connector: http://%s/mcp (with the agent key)", addr)
+		} else if cfg.AgentKey == "" {
+			log.Println("agent connector: off (set AGENT_KEY to turn it on)")
+		}
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Println("phone page stopped:", err)
 		}

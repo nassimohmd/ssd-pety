@@ -29,6 +29,9 @@ type Config struct {
 	PhonePIN  string
 	PhoneOpen bool
 	PhoneAddr string
+	// AgentKey turns on the agent connector (MCP) at /mcp on the phone
+	// page's port. Every agent uses this one key.
+	AgentKey string
 }
 
 const maxSnapshotBytes = 256 << 20 // decompressed
