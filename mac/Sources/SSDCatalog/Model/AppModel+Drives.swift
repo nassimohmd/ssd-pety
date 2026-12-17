@@ -173,7 +173,7 @@ extension AppModel {
     func startWatching(_ id: String) {
         guard let m = mounted[id] else { return }
         watchers[id]?.stop()
-        watchers[id] = LiveWatcher(url: m.volume.url, latency: 10) { [weak self] in
+        watchers[id] = LiveWatcher(url: m.volume.url, latency: 5) { [weak self] in
             MainActor.assumeIsolated { self?.folderChanged(on: id) }
         }
     }
@@ -186,8 +186,9 @@ extension AppModel {
     }
 
     private func folderChanged(on id: String) {
-        // At most one rescan a minute while the drive is busy (five on battery).
-        let minGap: TimeInterval = SystemInfo.onACPower || !config.pauseOnBattery ? 60 : 300
+        // At most one rescan every 15 seconds while the drive is busy (a minute
+        // on battery). A rescan only lists folders whose date changed.
+        let minGap: TimeInterval = SystemInfo.onACPower || !config.pauseOnBattery ? 15 : 60
         let since = lastScanEnd[id].map { Date().timeIntervalSince($0) } ?? minGap
         scheduleRescan(id, after: max(5, minGap - since))
     }

@@ -205,6 +205,14 @@ final class AppModel {
         return "Last seen " + Fmt.ago(max(d.lastSeenAt, d.pluggedAt)).lowercased() + " on \(lastMac(of: d))"
     }
 
+    /// "Updating…" while this Mac indexes it, "Up to date" while it is plugged
+    /// into an awake Mac (which watches it live), otherwise when it was indexed.
+    func indexedText(_ d: DriveRecord) -> String {
+        if scanProgress[d.id] != nil { return "Updating…" }
+        if d.isPlugged && !isAsleep(d.deviceId) { return "Up to date" }
+        return d.indexedAt > 0 ? Fmt.ago(d.indexedAt) : "Not yet"
+    }
+
     /// The Mac the drive was last plugged into: its current name if that Mac
     /// is known, else the name saved with the drive.
     func lastMac(of d: DriveRecord) -> String {

@@ -95,6 +95,7 @@ struct DriveBrowserView: View {
     private func headerDetail(_ d: DriveRecord) -> String {
         var parts = [model.status(of: d)]
         if let n = model.scanProgress[driveId] { parts.append("indexing… \(plural(n, "folder"))") }
+        else if d.isPlugged && !model.isAsleep(d.deviceId) { parts.append("up to date") }
         else if d.indexedAt > 0 { parts.append("indexed \(Fmt.ago(d.indexedAt).lowercased())") }
         parts.append(plural(Int(d.folderCount), "folder"))
         if !d.fsType.isEmpty { parts.append(d.fsType.uppercased()) }

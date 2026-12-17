@@ -55,7 +55,7 @@ struct AllDrivesView: View {
                 }
                 .width(min: 60, ideal: 80)
                 TableColumn("Indexed", value: \.indexed) { r in
-                    Text(Fmt.ago(r.drive.indexedAt)).foregroundStyle(.secondary)
+                    Text(model.indexedText(r.drive)).foregroundStyle(.secondary)
                 }
                 .width(min: 90, ideal: 110)
             }

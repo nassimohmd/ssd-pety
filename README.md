@@ -9,7 +9,7 @@ A small macOS menu bar app that logs every external drive your team plugs in: it
 ## How it works
 
 - When a drive is plugged in, the app lists its folders (folders only, every level, with totals of what's inside) in the background, at low priority.
-- While the drive stays plugged in, macOS tells the app when folders change (FSEvents). The app updates at most once a minute (every 5 minutes on battery). Nothing polls.
+- While the drive stays plugged in, macOS tells the app when folders change (FSEvents). The app updates within about 15 seconds (up to a minute on battery). Nothing polls.
 - Each plug-in runs a quick catch-up scan. Folders whose modified date hasn't changed are reused from last time. A full rescan runs once a week, on power only.
 - Everything is saved on the Mac first and sent to the server when it can be reached, so working offline is fine.
 - A drive stays "plugged in" while its Mac sleeps. It only counts as unplugged when it's ejected or pulled out.
