@@ -131,7 +131,7 @@ struct DriveBrowserView: View {
             } else {
                 Image(systemName: "folder").font(.system(size: 34, weight: .light)).foregroundStyle(.tertiary)
                 Text(d.revision > 0 ? "Downloading folder list…" : "No folders indexed yet").foregroundStyle(.secondary)
-                Text("Folders appear after the drive is plugged into a Mac with Petti.").font(.system(size: 12)).foregroundStyle(.tertiary)
+                Text("Folders appear after the drive is plugged into a Mac with SSD Pety.").font(.system(size: 12)).foregroundStyle(.tertiary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -127,7 +127,7 @@ extension AppModel {
         guard let v = ejectables[path] else { ejectStates[path] = nil; return }
         ejectStates[path] = .ejecting
         let id = trackedId(forVolume: path)
-        // Petti must never be what keeps a drive busy.
+        // SSD Pety must never be what keeps a drive busy.
         if let id { await pauseForEject(id) }
 
         var outcome = await Ejector.eject(v.url, force: force)
@@ -178,7 +178,7 @@ extension AppModel {
             guard case .busy(let b) = ejectStates[v.path] else { continue }
             let who = b.apps.isEmpty ? "macOS" : Self.list(b.apps)
             Notifier.post("eject-busy-\(v.path)", title: "\(v.name) wasn’t ejected",
-                          body: "\(who) \(b.apps.count > 1 ? "are" : "is") using it. Open Petti in the menu bar to choose what to do.")
+                          body: "\(who) \(b.apps.count > 1 ? "are" : "is") using it. Open SSD Pety in the menu bar to choose what to do.")
         }
     }
 

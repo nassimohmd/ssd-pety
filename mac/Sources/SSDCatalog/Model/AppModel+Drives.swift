@@ -13,7 +13,7 @@ extension AppModel {
                 ejectables[url.path] = EjectVolume(info)
             }
             if let reason = info.exclusion {
-                NSLog("Petti: not tracking \(info.name) (\(reason))")
+                NSLog("SSD Pety: not tracking \(info.name) (\(reason))")
                 return
             }
             if mounted.values.contains(where: { $0.volume.url == url }) { return }

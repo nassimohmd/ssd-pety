@@ -87,7 +87,7 @@ struct PopoverView: View {
                 Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
                     .buttonStyle(.glass)
                     .controlSize(.large)
-                    .help("Quit Petti")
+                    .help("Quit SSD Pety")
             }
             .padding(12)
         }
@@ -103,7 +103,7 @@ struct PopoverView: View {
 
     private var header: some View {
         HStack {
-            Text("Petti").font(.system(size: 14, weight: .semibold))
+            Text("SSD Pety").font(.system(size: 14, weight: .semibold))
             Spacer()
             HStack(spacing: 5) {
                 Circle().fill(statusColor).frame(width: 6, height: 6)

@@ -30,7 +30,7 @@ enum LoginItem {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            NSLog("Petti: login item change failed: \(error.localizedDescription)")
+            NSLog("SSD Pety: login item change failed: \(error.localizedDescription)")
         }
     }
 }
