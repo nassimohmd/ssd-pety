@@ -14,7 +14,15 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/SSDCatalog" "$APP/Contents/MacOS/SSDCatalog"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"; fi
+# App icon: the Icon Composer file (Liquid Glass, all looks) compiles into
+# Assets.car plus a flat AppIcon.icns fallback.
+if [ -d Resources/AppIcon.icon ]; then
+  xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" \
+    --app-icon AppIcon --platform macosx --minimum-deployment-target 26.0 \
+    --output-partial-info-plist build/icon-info.plist >/dev/null
+elif [ -f Resources/AppIcon.icns ]; then
+  cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+fi
 
 # No Apple Developer account: sign "ad hoc" so macOS will run it.
 codesign --force --sign - --timestamp=none "$APP"
