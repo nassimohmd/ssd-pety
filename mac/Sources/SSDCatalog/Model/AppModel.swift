@@ -196,13 +196,21 @@ final class AppModel {
 
     func isAsleep(_ deviceId: String) -> Bool { state.devices[deviceId]?.state == "asleep" }
 
-    /// "Plugged into Sam's MacBook Pro", "Plugged into this Mac", "Last seen 3 days ago".
+    /// "Plugged into Sam's MacBook Pro", "Plugged into this Mac",
+    /// "Last seen 3 days ago on Sam's MacBook Pro".
     func status(of d: DriveRecord) -> String {
         if d.isPlugged {
-            let mac = d.deviceId.isEmpty ? "this Mac" : deviceName(d.deviceId)
-            return "Plugged into \(mac)" + (isAsleep(d.deviceId) ? " (asleep)" : "")
+            return "Plugged into \(lastMac(of: d))" + (isAsleep(d.deviceId) ? " (asleep)" : "")
         }
-        return "Last seen " + Fmt.ago(max(d.lastSeenAt, d.pluggedAt)).lowercased()
+        return "Last seen " + Fmt.ago(max(d.lastSeenAt, d.pluggedAt)).lowercased() + " on \(lastMac(of: d))"
+    }
+
+    /// The Mac the drive was last plugged into: its current name if that Mac
+    /// is known, else the name saved with the drive.
+    func lastMac(of d: DriveRecord) -> String {
+        if d.deviceId.isEmpty || d.deviceId == me { return "this Mac" }
+        if let name = state.devices[d.deviceId]?.name, !name.isEmpty { return name }
+        return d.deviceName.isEmpty ? "another Mac" : d.deviceName
     }
 
     func isMountedHere(_ driveId: String) -> Bool { mounted[driveId] != nil }
