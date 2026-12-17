@@ -36,6 +36,14 @@ struct SSDCatalogApp: App {
             }
         }
 
+        Window("What’s New", id: "whatsnew") {
+            WhatsNewView()
+                .environment(model)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+
         Settings {
             SettingsView()
                 .environment(model)
@@ -61,6 +69,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
             AppModel.shared.start()
+            // Developer check: look for an update and install it straight away.
+            if args.contains("--update-now") {
+                Task {
+                    await AppModel.shared.checkForUpdates(manual: true)
+                    print("update: \(AppModel.shared.update)")
+                    AppModel.shared.installUpdate()
+                }
+            }
+            if let i = args.firstIndex(of: "--snapshot-updates"), i + 1 < args.count {
+                DevSnapshots.runUpdates(to: URL(fileURLWithPath: args[i + 1]))
+            }
             if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
                 DevSnapshots.run(to: URL(fileURLWithPath: args[i + 1]))
             }

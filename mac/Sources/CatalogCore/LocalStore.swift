@@ -10,9 +10,16 @@ public struct AppConfig: Codable, Sendable {
     public var weeklyRescan: Bool = true
     /// The person chose to use the app without a server for now.
     public var localOnly: Bool = false
+    /// Look for a new version on the team server at launch and every few hours.
+    public var autoCheckUpdates: Bool = true
+    /// The build that ran last time, to notice that an update was just installed.
+    public var lastRunBuild: Int = 0
+    /// What's new in the version being installed, shown after it reopens.
+    public var updateNotes: String = ""
+    public var updateDate: Int64 = 0
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case serverURL, deviceId, token, deviceName, pauseOnBattery, weeklyRescan, localOnly }
+    enum CodingKeys: String, CodingKey { case serverURL, deviceId, token, deviceName, pauseOnBattery, weeklyRescan, localOnly, autoCheckUpdates, lastRunBuild, updateNotes, updateDate }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         serverURL = try c.decodeIfPresent(String.self, forKey: .serverURL) ?? ""
@@ -22,6 +29,10 @@ public struct AppConfig: Codable, Sendable {
         pauseOnBattery = try c.decodeIfPresent(Bool.self, forKey: .pauseOnBattery) ?? true
         weeklyRescan = try c.decodeIfPresent(Bool.self, forKey: .weeklyRescan) ?? true
         localOnly = try c.decodeIfPresent(Bool.self, forKey: .localOnly) ?? false
+        autoCheckUpdates = try c.decodeIfPresent(Bool.self, forKey: .autoCheckUpdates) ?? true
+        lastRunBuild = try c.decodeIfPresent(Int.self, forKey: .lastRunBuild) ?? 0
+        updateNotes = try c.decodeIfPresent(String.self, forKey: .updateNotes) ?? ""
+        updateDate = try c.decodeIfPresent(Int64.self, forKey: .updateDate) ?? 0
     }
     public var isRegistered: Bool { !token.isEmpty && !serverURL.isEmpty }
 }
@@ -70,8 +81,11 @@ public final class LocalStore: @unchecked Sendable {
     public let dir: URL
     private let lock = NSLock()
 
+    /// Developer testing only: SSD_PETY_DATA_DIR points a test copy at its own folder.
+    public static var dataDirOverride: String? { ProcessInfo.processInfo.environment["SSD_PETY_DATA_DIR"].flatMap { $0.isEmpty ? nil : $0 } }
+
     public init(dir: URL? = nil) {
-        let base = dir ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SSD Catalog", isDirectory: true)
+        let base = dir ?? LocalStore.dataDirOverride.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SSD Catalog", isDirectory: true)
         self.dir = base
         for sub in ["", "folders", "scancache"] {
             try? FileManager.default.createDirectory(at: base.appendingPathComponent(sub, isDirectory: true), withIntermediateDirectories: true)

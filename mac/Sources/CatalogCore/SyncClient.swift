@@ -132,5 +132,36 @@ public final class SyncClient: @unchecked Sendable {
         try decode(DriveRecord.self, await send(request("POST", "/drives/\(esc(driveId))/ignore", body: json(["ignored": ignored]))))
     }
 
+    // MARK: Updates
+
+    /// The newest version on the server, or nil if none was uploaded yet.
+    public func latestRelease() async throws -> ReleaseInfo? {
+        do {
+            return try decode(ReleaseInfo.self, await send(request("GET", "/releases/latest", timeout: 15)))
+        } catch SyncError.http(404, _) {
+            return nil
+        }
+    }
+
+    /// Downloads a release zip to `destination`, reporting 0...1 as it goes.
+    public func downloadRelease(build: Int, to destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
+        let r = try request("GET", "/releases/\(build)/download", timeout: 120)
+        let (tmp, resp) = try await session.download(for: r, delegate: DownloadProgress(progress))
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 { throw SyncError.unauthorized }
+        guard (200..<300).contains(code) else { throw SyncError.http(code, "Couldn’t download the update (error \(code)).") }
+        try? FileManager.default.removeItem(at: destination)
+        try FileManager.default.moveItem(at: tmp, to: destination)
+    }
+
     private func esc(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? s }
+}
+
+private final class DownloadProgress: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    let report: @Sendable (Double) -> Void
+    init(_ report: @escaping @Sendable (Double) -> Void) { self.report = report }
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData _: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+        if totalBytesExpectedToWrite > 0 { report(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)) }
+    }
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {}
 }

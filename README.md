@@ -67,12 +67,27 @@ There's no Apple Developer account, so the app is signed "ad hoc". Zip `SSD Pety
 
 3. Open it. Enter the server address and team key. The first time a drive is plugged in, macOS asks whether SSD Pety may access removable volumes: click **Allow**.
 
+### Sending out a new version
+
+After the team has the app once, new versions go through your own server.
+
+```
+cd mac
+SERVER=studio-pc:8090 ./scripts/release.sh 1.1.0 "Eject from the menu bar
+New app icon"
+```
+
+The script asks for the team key (or reads `TEAM_KEY`), sets the version and the next build number in `Resources/Info.plist`, builds the app, and uploads it with the notes, one change per line. If `SERVER` is left out, it uses the server this Mac is connected to. Commit `Info.plist` afterwards. The server keeps the three newest versions in `pb_data/releases`.
+
+Each Mac checks at launch and every four hours (or with **Settings › About › Check now**). The menu bar then shows **SSD Pety 1.1 is ready** with **Update** and **What’s new**. One click downloads it, checks it, replaces the app in Applications and reopens it in about ten seconds. There's no password and no `xattr` step. If a drive is being indexed or ejected, the update waits until that's done. Because the app is signed ad hoc, macOS may ask again for access to removable volumes after an update: click **Allow**.
+
 ## Using it
 
 - **Menu bar:** search, what's plugged in now, and recent drives.
 - **Dashboard:** Overview, All Drives, Clean Up, and the six most recent drives. ⌘K searches every folder on every drive. ⌘[ and ⌘] go back and forward.
 - **Search** ignores word order, forgives typos and understands messy names (`ClientX_FinalCut-v3_240312`). Filters: `ssd:14`, `size:>100gb`, `added:2024-03`, `plugged`.
 - **Overview:** totals, up to five drives plugged in now and five recently plugged in, and **Find space**: pick how much you need (150 GB by default) to see the three best drives with room, or all of them. Click **Could be freed** for what makes up that total.
+- **Settings › About:** version, updates (check now, or turn automatic checks off), this Mac's name, the server, and where the catalog is.
 - **Clean Up:** a summary of what could be freed (deletion list, duplicates, cache and proxies, by drive), then old folders, duplicates across drives, cache and proxies, finished projects, largest and empty folders. Anyone can mark folders Keep or Delete. Folders marked Delete are moved to the drive's Trash only on a Mac the drive is plugged into, after you confirm.
 
 ## Where the data is on each Mac

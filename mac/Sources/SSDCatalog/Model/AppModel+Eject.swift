@@ -189,6 +189,7 @@ extension AppModel {
     func menuClosed() {
         menuOpen = false
         if !safeToUnplug.isEmpty { safeToUnplug = [] }
+        if justUpdated != nil { justUpdated = nil }
         for (path, state) in ejectStates {
             if case .confirmForce(let b) = state { ejectStates[path] = .busy(b) }
         }

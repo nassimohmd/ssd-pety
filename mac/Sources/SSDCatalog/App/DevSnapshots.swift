@@ -111,6 +111,46 @@ enum DevSnapshots {
         }
     }
 
+    /// Only the update screens: SSDCatalog --snapshot-updates /tmp/shots
+    static func runUpdates(to dir: URL) {
+        let model = AppModel.shared
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let r = ReleaseInfo(version: "1.1.0", build: model.currentBuild + 1,
+                            notes: "Eject from the menu bar, with who is using a drive\nNew app icon\nFaster search on large drives",
+                            publishedAt: Int64(Date().timeIntervalSince1970))
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            for (look, name) in [(NSAppearance.Name.darkAqua, "dark"), (.aqua, "light")] {
+                NSApp.appearance = NSAppearance(named: look)
+                let dark = name == "dark"
+                let popovers: [(String, UpdatePhase, ReleaseInfo?)] = [
+                    ("1-ready", .available(r), nil),
+                    ("2-downloading", .downloading(r, 0.45), nil),
+                    ("2b-waiting", .waiting(r), nil),
+                    ("2c-failed", .failed("The download was damaged. Try again.", r), nil),
+                    ("3-updated", .upToDate, r),
+                ]
+                for (label, phase, just) in popovers {
+                    model.update = phase
+                    model.justUpdated = just
+                    await render(PopoverView(), dark: dark, to: dir.appendingPathComponent("10-update-\(label)-\(name).png"))
+                }
+                model.justUpdated = nil
+                model.whatsNew = r
+                model.update = .upToDate
+                await shoot(WhatsNewView(), size: NSSize(width: 380, height: 260), fit: true,
+                            to: dir.appendingPathComponent("11-whats-new-\(name).png"))
+                model.lastUpdateCheck = Date().addingTimeInterval(-12 * 60)
+                await shoot(AboutSettings(), size: NSSize(width: 560, height: 480),
+                            to: dir.appendingPathComponent("12-about-up-to-date-\(name).png"))
+                model.update = .available(r)
+                await shoot(AboutSettings(), size: NSSize(width: 560, height: 480),
+                            to: dir.appendingPathComponent("12-about-ready-\(name).png"))
+            }
+            NSApp.terminate(nil)
+        }
+    }
+
     private static func makeWindow(size: NSSize, title: String) -> NSWindow {
         let w = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView], backing: .buffered, defer: false)

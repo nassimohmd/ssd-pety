@@ -226,6 +226,8 @@ func Routes(se *core.ServeEvent, cfg Config, hub *Hub) {
 		return e.JSON(http.StatusOK, d)
 	})
 
+	releaseRoutes(g, auth, cfg)
+
 	// Long poll: returns at once if anything changed after `since`, otherwise
 	// waits up to `wait` seconds (max 55) for a change.
 	auth.GET("/changes", func(e *core.RequestEvent) error {

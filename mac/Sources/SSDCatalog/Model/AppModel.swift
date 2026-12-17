@@ -81,6 +81,15 @@ final class AppModel {
     var safeToUnplug: [String] = []
     var ejectBatchTotal = 0
     var ejectBatchDone = 0
+    // Updates
+    var update: UpdatePhase = .idle
+    var lastUpdateCheck: Date?
+    /// Set after an update was installed and the app reopened: "Updated to 1.1".
+    var justUpdated: ReleaseInfo?
+    /// What the What's new window shows.
+    var whatsNew: ReleaseInfo?
+    @ObservationIgnored var updateLoop: Task<Void, Never>?
+
     /// Whether the menu bar window is showing. Not observed: no view depends on it.
     @ObservationIgnored var menuOpen = false
 
@@ -128,6 +137,7 @@ final class AppModel {
             reconcileUnplugged()
         }
         startSync()
+        startUpdates()
     }
 
     private func loadAllFolders() {

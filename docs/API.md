@@ -57,3 +57,11 @@ A folder record uses short keys to keep lists small:
 ## Changes
 
 `GET /changes?since=<seq>&wait=<seconds>` – everything that changed after `seq`: `{ seq, serverTime, drives: [...], marks: [...], devices: [...] }`. With `wait` (up to 55), the request is held open until something changes, so clients see updates within a second without polling. Start with `since=0` to get everything.
+
+## Updates
+
+`POST /releases?version=1.1.0&build=2&sha256=<hex>` – upload a new version of the Mac app. Needs the team key in `X-Team-Key` (not a device token). The body is the zipped `SSD Pety.app`; the notes go in `X-Release-Notes`, base64-encoded, one change per line. The build must be higher than the current one, and the body must match `sha256`. Used by `mac/scripts/release.sh`.
+
+`GET /releases/latest` – `{ version, build, notes, size, sha256, publishedAt }`, or 404 if nothing was uploaded yet.
+
+`GET /releases/<build>/download` – the zip. The app checks its sha256, its bundle ID and that its build is newer before installing it.

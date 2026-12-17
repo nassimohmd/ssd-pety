@@ -26,6 +26,7 @@ enum Theme {
     static let thisWeek = Color(red: 1.0, green: 0.72, blue: 0.20)
     static let older = Color.secondary.opacity(0.55)
     static let danger = Color(red: 1.0, green: 0.36, blue: 0.33)
+    static let update = Color(red: 0.29, green: 0.64, blue: 1.0)
     static let keep = Color(red: 0.25, green: 0.70, blue: 1.0)
     /// SD cards and other volumes that are plugged in but not catalogued.
     static let untracked = Color(red: 0.61, green: 0.55, blue: 1.0)

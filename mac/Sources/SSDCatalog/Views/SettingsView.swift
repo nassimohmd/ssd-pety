@@ -7,8 +7,9 @@ struct SettingsView: View {
             GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
             ServerSettings().tabItem { Label("Server", systemImage: "server.rack") }
             DriveSettings().tabItem { Label("Drives", systemImage: "externaldrive") }
+            AboutSettings().tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 560, height: 440)
+        .frame(width: 560, height: 480)
         .dockPresence()
     }
 }

@@ -48,6 +48,8 @@ struct PopoverView: View {
                 .padding(.horizontal, 6).padding(.top, 6)
             }
 
+            UpdateBanner()
+
             if !model.safeToUnplug.isEmpty {
                 Label(safeText, systemImage: "checkmark")
                     .font(.system(size: 11.5, weight: .medium))
