@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pocketbase/pocketbase/apis"
@@ -23,6 +24,11 @@ type Config struct {
 	// TeamKey lets a Mac register itself once. Each Mac then gets its own
 	// token, so one Mac can be revoked without changing the key.
 	TeamKey string
+	// PhonePIN turns on the phone page, behind this PIN. PhoneOpen turns it
+	// on with no PIN. PhoneAddr is where it listens (":8091" by default).
+	PhonePIN  string
+	PhoneOpen bool
+	PhoneAddr string
 }
 
 const maxSnapshotBytes = 256 << 20 // decompressed
@@ -30,6 +36,7 @@ const maxSnapshotBytes = 256 << 20 // decompressed
 // Register wires the schema and the /api/catalog routes into a PocketBase app.
 func Register(app core.App, cfg Config) {
 	hub := newHub()
+	var phoneOnce sync.Once
 	app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 		if err := EnsureSchema(se.App); err != nil {
 			return err
@@ -38,6 +45,7 @@ func Register(app core.App, cfg Config) {
 			hub.set(seq)
 		}
 		Routes(se, cfg, hub)
+		phoneOnce.Do(func() { startPhone(se.App, cfg) })
 		return se.Next()
 	})
 }

@@ -243,13 +243,18 @@ func FolderBlob(app core.App, id string) (revision int64, gz []byte, err error) 
 	return row.Revision, row.Data, nil
 }
 
-// DecodeFolders unpacks a folder blob (used by tests and future tools).
-func DecodeFolders(gz []byte) ([]map[string]any, error) {
+// DecodeFoldersRaw unpacks a folder blob into its JSON array.
+func DecodeFoldersRaw(gz []byte) ([]byte, error) {
 	zr, err := gzip.NewReader(bytes.NewReader(gz))
 	if err != nil {
 		return nil, err
 	}
-	raw, err := io.ReadAll(zr)
+	return io.ReadAll(zr)
+}
+
+// DecodeFolders unpacks a folder blob (used by tests and future tools).
+func DecodeFolders(gz []byte) ([]map[string]any, error) {
+	raw, err := DecodeFoldersRaw(gz)
 	if err != nil {
 		return nil, err
 	}

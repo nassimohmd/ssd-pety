@@ -1,0 +1,14 @@
+{
+  "name": "SSD Pety",
+  "short_name": "SSD Pety",
+  "description": "Find any folder on the team's drives, and where each drive is.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

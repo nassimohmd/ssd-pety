@@ -36,6 +36,28 @@ The data lives in `server/pb_data`. To back it up, copy that folder (or use the 
 
 Install [Tailscale](https://tailscale.com) (free for small teams) on the server PC and on each Mac. Then use the PC's Tailscale name or address as the server address, e.g. `studio-pc:8090`. Tailscale encrypts the traffic, and nothing is opened to the internet.
 
+### Checking from a phone (no Tailscale on the phone)
+
+The server has a small read-only page for phones: what's plugged in where, every drive's space, and the same search as the Mac app. It shows folders only, never file names, and nothing can be changed from it.
+
+1. In the server's `.env`, set `PHONE_PIN` to 6 or more digits, then run `docker compose up -d --build`. The page is now on port 8091 (try `http://localhost:8091` on the PC).
+2. In the [Tailscale admin](https://login.tailscale.com/admin/dns), turn on **HTTPS certificates**, and allow **Funnel** for the PC (Access controls; the first `tailscale funnel` run offers a link that does it for you).
+3. On the PC, in a terminal, run:
+
+   ```
+   tailscale funnel --bg 8091
+   ```
+
+   It prints the public address, e.g. `https://homeserver.tail8ea2d2.ts.net/`. Only the phone page is published: sync (8090) and the admin screen stay private to the tailnet. `tailscale funnel status` shows it; `tailscale funnel --https=443 off` turns it off.
+
+Each phone opens that link and enters the PIN once; it's remembered for 6 months. Changing the PIN signs every phone out. After 10 wrong PINs in 15 minutes the page refuses all PINs for a while.
+
+**A shorter link (all free):**
+
+- Rename the PC to `pety` in the Tailscale admin (Machines › ⋯ › Edit machine name), and on the DNS page pick a **tailnet name** you can remember (a "fun name" like `cat-crocodile.ts.net`). The link becomes `https://pety.cat-crocodile.ts.net`.
+- Or make a short link to it at [is.gd](https://is.gd), e.g. `is.gd/ourpety`.
+- On the phone, open the page and choose **Add to Home Screen**. It then opens like an app. (On iPhone a home-screen app keeps its own sign-in, so enter the PIN once more there.)
+
 ### Moving to the UGREEN NAS later
 
 1. On the NAS, install Docker (UGREEN's Docker app) and Tailscale.

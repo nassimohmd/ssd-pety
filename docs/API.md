@@ -65,3 +65,17 @@ A folder record uses short keys to keep lists small:
 `GET /releases/latest` – `{ version, build, notes, size, sha256, publishedAt }`, or 404 if nothing was uploaded yet.
 
 `GET /releases/<build>/download` – the zip. The app checks its sha256, its bundle ID and that its build is newer before installing it.
+
+## Phone page
+
+A separate read-only server on port 8091 (`PHONE_ADDR`), only started when `PHONE_PIN` is set (or `PHONE_OPEN=true` for no PIN). It serves the page at `/` and these JSON endpoints. Everything but `/api/status` and `/api/unlock` needs the `pety` cookie, otherwise 401.
+
+`GET /api/status` – `{ pin, unlocked }`: whether a PIN is needed and whether this browser has it.
+
+`POST /api/unlock` – `{ pin }`. Sets the `pety` cookie (HttpOnly, 180 days). Wrong PIN: 401. After 10 wrong PINs in 15 minutes, every try gets 429 until the window passes.
+
+`GET /api/drives` – `{ drives: [{ id, name, state, mac, asleep, pluggedAt, lastSeenAt, indexedAt, capacity, used, folderCount, fsType }], serverTime }`, newest seen first. `mac` is the name of the Mac it is or was last plugged into.
+
+`GET /api/search?q=` – `{ query, total, hits: [{ drive, path, size, changed }], serverTime }`. Same matching as the Mac app (every word must match; small typos allowed), best 60 hits.
+
+`GET /api/folders?drive=<id>&path=<path>` – `{ drive, path, folders: [{ name, path, size, inside, changed }], serverTime }`, the folders directly inside `path` (empty for the top). `inside` is the number of folders directly below.

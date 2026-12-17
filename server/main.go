@@ -5,6 +5,7 @@ package main
 import (
 	"log"
 	"os"
+	"strings"
 
 	"github.com/pocketbase/pocketbase"
 
@@ -19,7 +20,12 @@ func main() {
 		log.Println("warning: TEAM_KEY is not set; new Macs cannot register until it is")
 	}
 
-	catalog.Register(app, catalog.Config{TeamKey: teamKey})
+	catalog.Register(app, catalog.Config{
+		TeamKey:   teamKey,
+		PhonePIN:  strings.TrimSpace(os.Getenv("PHONE_PIN")),
+		PhoneOpen: os.Getenv("PHONE_OPEN") == "true",
+		PhoneAddr: os.Getenv("PHONE_ADDR"),
+	})
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)
